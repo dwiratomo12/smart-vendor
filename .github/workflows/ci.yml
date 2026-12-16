@@ -1,0 +1,32 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  source-check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Validate source and PHP
+        run: |
+          python3 tools/check_source.py
+          git ls-files -z '*.php' | xargs -0 -n1 php -l
+          composer validate --no-check-publish
+      - name: Install locked dependencies without install hooks
+        run: composer install --no-interaction --prefer-dist --no-scripts --no-plugins
+      - name: Isolated smoke tests
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          SESSION_DRIVER: array
+          CACHE_STORE: array
+        run: |
+          php artisan package:discover --ansi
+          php artisan test

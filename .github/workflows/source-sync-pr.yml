@@ -1,0 +1,22 @@
+name: Server source review
+on:
+  push:
+    branches: ['server-sync/**']
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  pull-request:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Open review pull request without executing server code
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          HEAD_BRANCH: ${{ github.ref_name }}
+        run: |
+          set -eu
+          existing=$(gh pr list --head "$HEAD_BRANCH" --base main --state open --json number --jq 'length')
+          if [ "$existing" = 0 ]; then
+            gh pr create --base main --head "$HEAD_BRANCH" --title 'Review server source changes' --body 'Automatically captured source-only changes from the production release. Review the diff and CI before merging. No database, runtime files or environment configuration are synchronized.'
+          fi

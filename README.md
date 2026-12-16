@@ -23,7 +23,10 @@ php artisan tinker
 In Tinker, set a unique administrator password (replace the placeholder before execution):
 
 ```php
-App\Models\User::where('email', 'admin@vendor.local')->firstOrFail()->update(['password' => Illuminate\Support\Facades\Hash::make('REPLACE_WITH_A_UNIQUE_LONG_PASSWORD')]);
+$password = readline('Choose a unique administrator password: ');
+if (strlen($password) < 16) { throw new RuntimeException('Use at least 16 characters'); }
+App\Models\User::where('email', 'admin@vendor.local')->firstOrFail()->update(['password' => Illuminate\Support\Facades\Hash::make($password)]);
+unset($password);
 ```
 
 Then run `php artisan serve` and log in with username `admin` and your chosen password.
