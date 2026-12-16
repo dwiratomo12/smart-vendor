@@ -15,6 +15,7 @@ jobs:
       - name: Validate source and PHP
         run: |
           python3 tools/check_source.py
+          python3 tools/check_source_test.py
           git ls-files -z '*.php' | xargs -0 -n1 php -l
           composer validate --no-check-publish
       - name: Install locked dependencies without install hooks
